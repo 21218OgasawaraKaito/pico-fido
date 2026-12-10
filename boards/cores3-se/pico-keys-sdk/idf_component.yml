@@ -1,0 +1,4 @@
+dependencies:
+  espressif/esp_tinyusb: "^1.7.6"
+  espressif/m5stack_core_s3: "4.1.0"
+  lvgl/lvgl: "9.4.0"

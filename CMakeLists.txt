@@ -21,6 +21,12 @@ set(USB_VID 0x2E8A)
 set(USB_PID 0x10FE)
 
 if(ESP_PLATFORM)
+    if(CORES3_SE)
+        set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/boards/cores3-se/sdkconfig.defaults")
+        set(ENABLE_OTP_APP OFF)
+        set(ENABLE_OATH_APP OFF)
+        set(FORCE_BUTTON_WAIT ON)
+    endif()
     if(NOT DEFINED ENABLE_POWER_ON_RESET)
         set(ENABLE_POWER_ON_RESET 0)
     endif()
@@ -32,6 +38,10 @@ if(ESP_PLATFORM)
         pico-keys-sdk/config/esp32/components/pico-keys-sdk
         pico-keys-sdk/config/esp32/components/tinycbor
     )
+    if(CORES3_SE)
+        list(REMOVE_ITEM EXTRA_COMPONENT_DIRS pico-keys-sdk/config/esp32/components/pico-keys-sdk)
+        list(APPEND EXTRA_COMPONENT_DIRS boards/cores3-se/pico-keys-sdk)
+    endif()
     if(ENABLE_PQC)
         list(APPEND EXTRA_COMPONENT_DIRS
             pico-keys-sdk/config/esp32/components/mlkem512
@@ -106,6 +116,11 @@ endif()
 set(USB_ITF_HID 1)
 include(pico-keys-sdk/picokeys_sdk_import.cmake)
 
+if(ESP_PLATFORM AND CORES3_SE)
+    list(FILTER PICOKEYS_SOURCES EXCLUDE REGEX "/src/(button[.]c|led/led(_neopixel|_pico)?[.]c)$")
+    list(APPEND PICOKEYS_SOURCES "${CMAKE_CURRENT_LIST_DIR}/boards/cores3-se/pico-keys-sdk/cores3.c")
+endif()
+
 if(NOT ESP_PLATFORM)
     set(SOURCES ${PICOKEYS_SOURCES})
 endif()
@@ -163,6 +178,9 @@ endif()
 SET_VERSION(ver_major ver_minor "${CMAKE_CURRENT_LIST_DIR}/src/fido/version.h")
 if(ESP_PLATFORM)
     project(pico_fido)
+    if(CORES3_SE AND NOT IDF_TARGET STREQUAL "esp32s3")
+        message(FATAL_ERROR "CoreS3 SE requires esp32s3")
+    endif()
 endif()
 
 set(INCLUDES ${INCLUDES}
