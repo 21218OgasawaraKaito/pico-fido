@@ -83,8 +83,15 @@ git submodule update --init --recursive
 idf.py -B build-cores3-se -DCORES3_SE=ON -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-cores3-se/sdkconfig build
 ```
 
-The dedicated configuration uses 16 MB flash and octal PSRAM. Back up the
-existing firmware and credentials before writing the new partition table.
+The dedicated configuration uses 16 MB flash and 8 MB Quad SPI PSRAM, as
+specified in the [CoreS3 SE hardware documentation](https://docs.m5stack.com/en/core/CoreS3-SE).
+If updating an existing build that used Octal PSRAM, delete the generated
+`build-cores3-se` directory before rebuilding. Verify that the generated
+`build-cores3-se/sdkconfig` contains `CONFIG_SPIRAM_MODE_QUAD=y` and does not
+enable `CONFIG_SPIRAM_MODE_OCT`. A full flash erase is not needed to change
+the PSRAM mode.
+
+Back up the existing firmware and credentials before writing the new partition table.
 Use a spare device for development; the partition layout is not compatible
 with existing Pico FIDO data. Do not burn eFuses during bring-up.
 

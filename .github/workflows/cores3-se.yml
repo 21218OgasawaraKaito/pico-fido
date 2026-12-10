@@ -4,7 +4,7 @@ on:
   push:
     branches: [feature/cores3-se]
   pull_request:
-    branches: [main, development]
+    branches: [main, development, feature/cores3-se]
     paths:
       - 'boards/cores3-se/**'
       - 'src/fido/**'
@@ -36,6 +36,11 @@ jobs:
         run: |
           . /opt/esp/idf/export.sh
           idf.py -B build-cores3-se -DCORES3_SE=ON -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-cores3-se/sdkconfig build
+          grep -Fxq 'CONFIG_SPIRAM_MODE_QUAD=y' build-cores3-se/sdkconfig
+          if grep -Fxq 'CONFIG_SPIRAM_MODE_OCT=y' build-cores3-se/sdkconfig; then
+            echo "CoreS3 SE must use Quad PSRAM" >&2
+            exit 1
+          fi
           cd build-cores3-se
           esptool.py --chip esp32s3 merge_bin -o pico_fido_cores3-se.bin @flash_args
       - uses: actions/upload-artifact@v4
