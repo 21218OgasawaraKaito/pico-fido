@@ -21,6 +21,8 @@ set(USB_VID 0x2E8A)
 set(USB_PID 0x10FE)
 
 if(ESP_PLATFORM)
+    string(REPLACE "\\" "/" IDF_PATH_NORMALIZED "$ENV{IDF_PATH}")
+    set(ENV{IDF_PATH} "${IDF_PATH_NORMALIZED}")
     set(PICOKEYS_COMPONENTS fido)
     if(CORES3_SE)
         set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/pico-keys-sdk/config/esp32/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/boards/cores3-se/sdkconfig.defaults")

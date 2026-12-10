@@ -83,6 +83,13 @@ git submodule update --init --recursive
 idf.py -B build-cores3-se -DCORES3_SE=ON -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-cores3-se/sdkconfig build
 ```
 
+On Windows, open the ESP-IDF terminal from the ESP-IDF Installation Manager
+and run the same build command. The project normalizes the path in
+`IDF_PATH` before loading ESP-IDF's CMake project, so no manual path
+conversion is needed. If retrying after a failed CMake configuration, remove
+the generated `build-cores3-se` directory first (PowerShell:
+`Remove-Item -Recurse -Force .\build-cores3-se`), then build again.
+
 The dedicated configuration uses 16 MB flash and octal PSRAM. Back up the
 existing firmware and credentials before writing the new partition table.
 Use a spare device for development; the partition layout is not compatible
