@@ -72,6 +72,51 @@ You can use whatever VID/PID for internal purposes, but remember that you are no
 
 Note that the [PicoKey App](https://www.picokeys.com/picokeyapp/ "PicoKey App") is the most recommended.
 
+## Build for M5Stack CoreS3 SE (experimental)
+
+This target uses ESP-IDF v5.5.4, ESP-BSP 4.1.0 and LVGL 9.4.0.
+It keeps the pinned pico-keys-sdk submodule unchanged and replaces its asynchronous button
+and LED implementation with a USB-device-only touchscreen backend.
+
+```sh
+git submodule update --init --recursive
+idf.py -B build-cores3-se -DCORES3_SE=ON -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-cores3-se/sdkconfig build
+```
+
+The dedicated configuration uses 16 MB flash and octal PSRAM. Back up the
+existing firmware and credentials before writing the new partition table.
+Use a spare device for development; the partition layout is not compatible
+with existing Pico FIDO data. Do not burn eFuses during bring-up.
+
+Enter CoreS3 SE download mode and flash using the same build directory
+and options with `-p PORT flash`. The USB port is used for native FIDO HID
+after reboot. No USB host stack, Wi-Fi, audio, camera or SD interface is
+initialized by the board backend.
+
+The screen displays a user-presence request for operations that require it.
+For FIDO registration/assertion it also displays the RP ID supplied by the CTAP request (not an independently verified browser origin).
+Release an existing touch before tapping Approve; release inside a valid tap
+sequence to confirm. Reject, a read error, USB disconnect, or a 30-second
+timeout denies the request. The display distinguishes touch approval from the subsequent FIDO operation result; neither proves that the relying party accepted the response. PIN verification remains
+on the host. CTAP operations not requiring user presence are unchanged.
+
+OTP keyboard and OATH apps are disabled in this FIDO-only target. Pico Vault is also disabled because its long-hold enrollment is not implemented by this backend. Secure Boot and Flash Encryption provisioning
+are intentionally not enabled by the board defaults.
+
+Host test for the touch state machine:
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror tests/cores3_presence_test.c -o /tmp/cores3_presence_test
+/tmp/cores3_presence_test
+```
+
+Hardware validation is required before using this as a real security key:
+USB enumeration, credential registration (including without PIN), assertion,
+reject/timeout/cancel/disconnect, held and dragged touch, touch controller
+failure, credential persistence, display orientation and USB power direction.
+
+Hardware reference: https://docs.m5stack.com/en/core/CoreS3-SE
+
 ## Build for Raspberry Pico
 Before building, ensure you have installed the toolchain for the Pico and that the Pico SDK is properly located on your drive.
 

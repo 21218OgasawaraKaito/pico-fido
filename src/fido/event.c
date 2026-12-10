@@ -48,6 +48,10 @@ extern uint8_t enabled_usb_itf;
 #endif
 
 int event_send(event_op_t op, event_rc_t rc, const event_field_t *fields, size_t fields_len) {
+#ifdef CORES3_SE
+    extern void cores3_fido_event(event_op_t, event_rc_t, const event_field_t *, size_t);
+    cores3_fido_event(op, rc, fields, fields_len);
+#endif
 #ifdef ENABLE_EMULATION
     (void)op;
     (void)rc;

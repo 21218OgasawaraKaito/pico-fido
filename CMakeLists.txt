@@ -22,6 +22,14 @@ set(USB_PID 0x10FE)
 
 if(ESP_PLATFORM)
     set(PICOKEYS_COMPONENTS fido)
+    if(CORES3_SE)
+        set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/pico-keys-sdk/config/esp32/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/boards/cores3-se/sdkconfig.defaults")
+        set(ENABLE_OTP_APP OFF)
+        set(ENABLE_OATH_APP OFF)
+        set(DISABLE_PICO_VAULT ON)
+        set(FORCE_BUTTON_WAIT ON)
+        add_compile_definitions(CORES3_SE=1)
+    endif()
     include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 else()
     if(NOT ENABLE_EMULATION)
@@ -97,6 +105,13 @@ endif()
 set(USB_ITF_HID 1)
 include(pico-keys-sdk/picokeys_sdk_import.cmake)
 
+if(ESP_PLATFORM AND CORES3_SE)
+    list(REMOVE_ITEM EXTRA_COMPONENT_DIRS pico-keys-sdk/config/esp32/components/pico-keys-sdk)
+    list(APPEND EXTRA_COMPONENT_DIRS boards/cores3-se/pico-keys-sdk)
+    list(FILTER PICOKEYS_SOURCES EXCLUDE REGEX "/src/(button[.]c|led/led(_neopixel|_pico)?[.]c)$")
+    list(APPEND PICOKEYS_SOURCES "${CMAKE_CURRENT_LIST_DIR}/boards/cores3-se/pico-keys-sdk/cores3.c")
+endif()
+
 if(DISABLE_PICO_VAULT)
     set(PICO_VAULT_SDK_SOURCES
         "${CMAKE_CURRENT_LIST_DIR}/pico-keys-sdk/src/fs/vault_container.c"
@@ -164,6 +179,9 @@ endif()
 SET_VERSION(ver_major ver_minor "${CMAKE_CURRENT_LIST_DIR}/src/fido/version.h")
 if(ESP_PLATFORM)
     project(pico_fido)
+    if(CORES3_SE AND NOT IDF_TARGET STREQUAL "esp32s3")
+        message(FATAL_ERROR "CoreS3 SE requires esp32s3")
+    endif()
 endif()
 
 set(INCLUDES ${INCLUDES}

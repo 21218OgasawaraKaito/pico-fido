@@ -543,6 +543,14 @@ int cbor_make_credential(const uint8_t *data, size_t len) {
 #endif
             }
         }
+#ifdef CORES3_SE
+        else if (!(flags & FIDO2_AUT_FLAG_UP)) {
+            if (!check_user_presence()) {
+                CBOR_ERROR(CTAP2_ERR_OPERATION_DENIED);
+            }
+            button_pressed = true;
+        }
+#endif
         flags |= FIDO2_AUT_FLAG_UP;
         clearUserPresentFlag();
         clearUserVerifiedFlag();
